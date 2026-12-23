@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="beam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#071322"/>
+  <polygon points="32,18 64,6 64,30" fill="url(#beam)"/>
+  <polygon points="24,54 27,22 37,22 40,54" fill="url(#tower)"/>
+  <rect x="25" y="16" width="14" height="6" rx="1" fill="#1e293b"/>
+  <circle cx="32" cy="19" r="3" fill="#ffd166"/>
+  <polygon points="24,16 32,9 40,16" fill="#e11d48"/>
+  <path d="M8 55 Q20 50 32 55 T56 55 L56 64 L8 64 Z" fill="#0ea5e9" opacity="0.5"/>
+</svg>
