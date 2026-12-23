@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FRESNEL THEODOLITE – Beacon Prism Simulation</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Fresnel Theodolite simulation canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <header id="game-hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-group hud-left">
+          <div class="hud-title">FRESNEL THEODOLITE</div>
+          <div id="hud-level" class="hud-level">LVL 1 · Lighthouse Calibration</div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TIME</span>
+            <span id="hud-timer" class="stat-value">03:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEACONS</span>
+            <span id="hud-beacons" class="stat-value">0/2</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">VIADUCTS</span>
+            <span id="hud-viaducts" class="stat-value">0/1</span>
+          </div>
+          <div class="stat-box meter-box">
+            <span class="stat-label">ALIGNMENT <strong id="hud-align-pct">0%</strong></span>
+            <div class="meter-track"><div id="hud-align-fill" class="meter-fill" style="width:0%"></div></div>
+          </div>
+          <div id="hud-fog-wrap" class="stat-box meter-box hidden">
+            <span class="stat-label">FOG <strong id="hud-fog-pct">0%</strong></span>
+            <div class="meter-track"><div id="hud-fog-fill" class="meter-fill meter-fog" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button id="btn-station" type="button" class="btn-chip hidden" title="Reposition theodolite (Q/E)">PAD 1/3 (E)</button>
+          <button id="btn-fire-hud" type="button" class="btn-chip btn-fire" title="Activate laser (Space)">FIRE LASER</button>
+          <button id="btn-restart" type="button" class="btn-icon" title="Restart level (R)">↻</button>
+          <button id="btn-pause" type="button" class="btn-icon" title="Pause game (ESC)">❚❚</button>
+        </div>
+      </div>
+
+      <div id="hud-objective" class="hud-objective">
+        Calibrate the central theodolite and lock both beacon prisms to form a laser viaduct across the chasm.
+      </div>
+    </header>
+
+    <!-- Mobile / Touch On-Screen Controls -->
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div class="touch-pad">
+        <button id="mob-left" type="button" class="touch-btn" aria-label="Rotate left">◀</button>
+        <div class="touch-col">
+          <button id="mob-up" type="button" class="touch-btn touch-sm" aria-label="Fine aim up">▲</button>
+          <button id="mob-down" type="button" class="touch-btn touch-sm" aria-label="Fine aim down">▼</button>
+        </div>
+        <button id="mob-right" type="button" class="touch-btn" aria-label="Rotate right">▶</button>
+      </div>
+      <button id="mob-fire" type="button" class="touch-btn touch-fire">ACTIVATE</button>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <section id="menu-main" class="overlay">
+      <div class="panel menu-panel">
+        <div class="brand-kicker">BEACON PRISM SIMULATION</div>
+        <h1 class="brand-title">FRESNEL <span>THEODOLITE</span></h1>
+        <p class="brand-sub">Operate a coastal lighthouse theodolite to align laser viaducts across treacherous rocky chasms.</p>
+
+        <div class="player-bar">
+          <label for="player-name-input">Navigator</label>
+          <input id="player-name-input" type="text" maxlength="28" placeholder="Enter your name" />
+          <span id="db-status-badge" class="status-pill status-local">Checking server…</span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-start" type="button" class="btn btn-primary">Start Game</button>
+          <button id="btn-levels" type="button" class="btn btn-secondary">Level Selection</button>
+          <button id="btn-howto" type="button" class="btn btn-secondary">How to Play</button>
+          <button id="btn-leaderboard" type="button" class="btn btn-secondary">Leaderboard</button>
+          <button id="btn-sound" type="button" class="btn btn-secondary">Sound Settings</button>
+          <button id="btn-exit" type="button" class="btn btn-ghost">Exit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Selection -->
+    <section id="menu-levels" class="overlay hidden">
+      <div class="panel wide-panel">
+        <h2>Select Operation</h2>
+        <div id="level-cards" class="level-grid"></div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-ghost" data-back="main">← Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Play -->
+    <section id="menu-howto" class="overlay hidden">
+      <div class="panel">
+        <h2>How to Play</h2>
+        <ul class="guide-list">
+          <li><strong>Aim Theodolite:</strong> Hold <code>A</code> / <code>D</code> (or click &amp; drag on the canvas) to rotate the brass telescope.</li>
+          <li><strong>Precision Vernier:</strong> Hold <code>W</code> / <code>S</code> for fine angle adjustment when compensating for sea-fog refraction.</li>
+          <li><strong>Select Beacons:</strong> Click any beacon prism node to target it directly.</li>
+          <li><strong>Activate Laser:</strong> When alignment reaches <code>85%+</code>, press <code>SPACE</code> (or click <em>FIRE LASER</em>) to lock the prism.</li>
+          <li><strong>Build Viaducts:</strong> Locking connected beacons constructs a glowing straight laser viaduct across the chasm.</li>
+          <li><strong>Level 2 Sea-Fog:</strong> Click survey pads (or press <code>Q</code> / <code>E</code>) to reposition the theodolite. Watch the rotating spotlight cone and compensate for drifting fog refraction bands before fog reaches 100%!</li>
+          <li><strong>Shortcuts:</strong> <code>R</code> resets level · <code>ESC</code> pauses.</li>
+        </ul>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-primary" data-back="main">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sound Settings -->
+    <section id="menu-sound" class="overlay hidden">
+      <div class="panel">
+        <h2>Sound Settings</h2>
+        <div class="setting-row">
+          <label for="sound-toggle">Coastal Audio &amp; Effects</label>
+          <input id="sound-toggle" type="checkbox" checked />
+        </div>
+        <div class="setting-row">
+          <label for="sound-volume">Master Volume <strong id="sound-volume-val">65%</strong></label>
+          <input id="sound-volume" type="range" min="0" max="100" value="65" />
+        </div>
+        <div class="panel-footer">
+          <button id="btn-test-sound" type="button" class="btn btn-secondary">Test Chime</button>
+          <button type="button" class="btn btn-primary" data-back="main">Save &amp; Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section id="menu-leaderboard" class="overlay hidden">
+      <div class="panel wide-panel">
+        <h2>Lighthouse Leaderboard</h2>
+        <div class="table-wrap">
+          <table class="leader-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Navigator</th>
+                <th>Level</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <tr><td colspan="4" class="empty-cell">Loading scores…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-primary" data-back="main">← Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Menu -->
+    <section id="menu-pause" class="overlay hidden">
+      <div class="panel">
+        <h2>Simulation Paused</h2>
+        <p class="brand-sub">Theodolite locked on standby. Resume when ready.</p>
+        <div class="menu-actions single-col">
+          <button id="btn-resume" type="button" class="btn btn-primary">Resume</button>
+          <button id="btn-pause-restart" type="button" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-pause-menu" type="button" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete -->
+    <section id="menu-complete" class="overlay hidden">
+      <div class="panel complete-panel">
+        <div class="brand-kicker success-kicker">CALIBRATION COMPLETE</div>
+        <h2>Laser Viaduct Operational!</h2>
+        <div id="complete-body"></div>
+        <div class="panel-footer">
+          <button id="btn-next-level" type="button" class="btn btn-primary">Next Level →</button>
+          <button id="btn-complete-replay" type="button" class="btn btn-secondary">Replay</button>
+          <button id="btn-complete-menu" type="button" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over -->
+    <section id="menu-gameover" class="overlay hidden">
+      <div class="panel gameover-panel">
+        <div class="brand-kicker danger-kicker">SIGNAL LOST</div>
+        <h2>Calibration Failed</h2>
+        <div id="gameover-body"></div>
+        <div class="panel-footer">
+          <button id="btn-gameover-retry" type="button" class="btn btn-primary">Retry Level</button>
+          <button id="btn-gameover-menu" type="button" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
