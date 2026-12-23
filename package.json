@@ -1,0 +1,27 @@
+{
+  "name": "fresnel-theodolite",
+  "version": "1.0.0",
+  "description": "FRESNEL THEODOLITE – Beacon Prism Simulation: A 2D coastal lighthouse laser-alignment simulation game.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "check": "node --check backend/server.js && node --check backend/config/database.js && node --check backend/models/gameModel.js && node --check backend/controllers/gameController.js && node --check backend/routes/playerRoutes.js && node --check backend/routes/scoreRoutes.js && node --check backend/routes/levelRoutes.js"
+  },
+  "keywords": [
+    "game",
+    "html5-canvas",
+    "simulation",
+    "lighthouse",
+    "theodolite",
+    "express",
+    "mysql"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  }
+}
